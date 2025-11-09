@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+        }
+        
+        .parameter-card {
+            transition: all 0.2s ease;
+        }
+        
+        .parameter-card:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .status-normal {
+            color: #10b981; /* Green */
+        }
+        
+        .status-warning {
+            color: #f59e0b; /* Amber */
+        }
+        
+        .status-critical {
+            color: #ef4444; /* Red */
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-heartbeat text-2xl"></i>
+                <span class="text-xl font-bold">Health Report Analyzer</span>
+            </div>
+            <a href="/" class="hover:text-blue-100 transition">Back to Home</a>
+        </div>
+    </nav>
+
+    <!-- Results -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden p-8">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800">Analysis Results</h1>
+                    <p class="text-slate-600">Generated after analysis</p>
+                </div>
+                <a href="/" class="btn-primary text-white font-medium py-2 px-4 rounded-lg flex items-center space-x-2">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>New Report</span>
+                </a>
+            </div>
+
+            <!-- Patient Summary -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h3 class="font-medium text-slate-800 mb-2">Patient Information</h3>
+                    <div class="text-sm text-slate-600">
+                        <p><span class="font-medium">Gender:</span> {{ request.form.get('gender') | capitalize }}</p>
+                        <p><span class="font-medium">Age:</span> {{ request.form.get('age') }}</p>
+                    </div>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg">
+                    <h3 class="font-medium text-slate-800 mb-2">Report Summary</h3>
+                    <div class="text-sm text-slate-600">
+                        <p>{{ analysis | length }} parameters analyzed</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Results -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold text-slate-800 mb-4">Detailed Analysis</h3>
+                <div class="space-y-3">
+                    {% for parameter, result in analysis.items() %}
+                        <div class="parameter-card p-4 rounded-lg border border-slate-200">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-medium text-slate-800">{{ parameter }}</h4>
+                                    <p class="text-sm text-slate-600 mt-1">{{ result.split(' - ')[0] }}</p>
+                                </div>
+                                <span class="status-{{ 'normal' if 'Normal' in result else 'warning' if 'Borderline' in result else 'critical' }}">
+                                    {% if 'Normal' in result %}
+                                        <i class="fas fa-check-circle"></i>
+                                    {% elif 'Borderline' in result %}
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    {% else %}
+                                        <i class="fas fa-times-circle"></i>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            {% if result.split(' - ')|length > 1 %}
+                                <p class="text-sm text-slate-600 mt-2">{{ result.split(' - ')[1] }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            
+
+            <!-- Disclaimer -->
+            <div class="bg-amber-50 border-l-4 border-amber-400 p-4 mt-6">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-info-circle text-amber-500 mt-1"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-amber-800">Important Note</h3>
+                        <div class="mt-1 text-sm text-amber-700">
+                            <p>This analysis is for informational purposes only. Consult a healthcare professional for medical advice.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-100 py-6 mt-8">
+        <div class="container mx-auto px-4 text-center text-slate-600 text-sm">
+            <p>Health Report Analyzer </p>
+        </div>
+    </footer>
+</body>
+</html>
